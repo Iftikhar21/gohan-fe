@@ -1,7 +1,24 @@
 // components/layout/AdminSidebar.tsx
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Box, ChevronDown, Database, LayoutDashboard, User, ChevronRight, School, Newspaper, Phone, BookText, LogOut, Shield, Users as UsersIcon, Home } from 'lucide-react';
+import {
+    Box,
+    ChevronDown,
+    LayoutDashboard,
+    User,
+    ChevronRight,
+    LogOut,
+    Shield,
+    Users as UsersIcon,
+    Home,
+    FolderKanban,
+    FileText,
+    Settings,
+    BarChart3,
+    Briefcase,
+    ClipboardList,
+    KanbanSquare
+} from 'lucide-react';
 import logo_gohan from "@/assets/img/gohan_logo.svg";
 import { useAuth } from '../../auth/AuthContext';
 import Modal from '../common/Modal';
@@ -10,7 +27,7 @@ interface MenuItem {
     route?: string;
     label: string;
     icon: React.ElementType;
-    roles?: string[]; // ['admin', 'user']
+    roles?: string[];
     children?: MenuItem[];
 }
 
@@ -29,11 +46,11 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-    // Menu berdasarkan role - HAPUS MENU PROFIL DARI SINI
+    // Menu berdasarkan role
     const getMenusByRole = (): MenuItem[] => {
         const userRole = user?.role?.roleName;
 
-        // Menu khusus ADMIN
+        // Menu untuk ADMIN - fokus setup & monitoring
         const adminMenus: MenuItem[] = [
             {
                 route: '/admin/dashboard',
@@ -42,53 +59,78 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
                 roles: ['admin'],
             },
             {
-                label: 'Konten Website',
-                icon: Database,
-                roles: ['admin'],
-                children: [
-                    { route: '/admin/news', label: 'Berita', icon: Newspaper, roles: ['admin'] },
-                    { route: '/admin/program', label: 'Program', icon: School, roles: ['admin'] },
-                    { route: '/admin/sejarah', label: 'Sejarah', icon: BookText, roles: ['admin'] },
-                    { route: '/admin/visi-misi', label: 'Visi & Misi', icon: BookText, roles: ['admin'] },
-                ],
-            },
-            {
-                route: '/admin/contacts',
-                label: 'Kontak',
-                icon: Phone,
-                roles: ['admin'],
-            },
-            {
-                route: '/admin/registrations',
-                label: 'Pendaftaran',
-                icon: BookText,
-                roles: ['admin'],
-            },
-            {
-                label: 'Manajemen Pengguna',
+                label: 'User Management',
                 icon: UsersIcon,
                 roles: ['admin'],
                 children: [
-                    { route: '/admin/kelola-pengguna', label: 'Semua Pengguna', icon: User, roles: ['admin'] },
-                    { route: '/admin/kelola-admin', label: 'Admin', icon: Shield, roles: ['admin'] },
-                    { route: '/admin/kelola-user', label: 'User', icon: User, roles: ['admin'] },
+                    { route: '/admin/users', label: 'Users', icon: User, roles: ['admin'] },
+                    { route: '/admin/roles', label: 'Roles', icon: Shield, roles: ['admin'] },
+                    { route: '/admin/divisions', label: 'Divisions', icon: UsersIcon, roles: ['admin'] },
                 ],
+            },
+            {
+                label: 'Projects',
+                icon: Briefcase,
+                roles: ['admin'],
+                children: [
+                    { route: '/admin/projects', label: 'Projects', icon: Briefcase, roles: ['admin'] },
+                    { route: '/admin/project-members', label: 'Project Members', icon: UsersIcon, roles: ['admin'] },
+                ],
+            },
+            {
+                label: 'Reports',
+                icon: BarChart3,
+                roles: ['admin'],
+                children: [
+                    { route: '/admin/project-overview', label: 'Project Overview', icon: FileText, roles: ['admin'] },
+                    { route: '/admin/task-overview', label: 'Task Overview', icon: ClipboardList, roles: ['admin'] },
+                ],
+            },
+            {
+                route: '/admin/settings',
+                label: 'Settings',
+                icon: Settings,
+                roles: ['admin'],
             },
         ];
 
-        // Menu khusus USER
-        const userMenus: MenuItem[] = [
+        // Menu untuk EMPLOYEE - action-oriented
+        const employeeMenus: MenuItem[] = [
             {
-                route: '/user/dashboard',
+                route: '/employee/dashboard',
                 label: 'Dashboard',
                 icon: LayoutDashboard,
-                roles: ['user'],
+                roles: ['employee'],
             },
             {
-                route: '/user/registrations',
-                label: 'Pendaftaran',
-                icon: BookText,
-                roles: ['user'],
+                route: '/employee/my-projects',
+                label: 'My Projects',
+                icon: Briefcase,
+                roles: ['employee'],
+            },
+            {
+                route: '/employee/my-tasks',
+                label: 'My Tasks',
+                icon: ClipboardList,
+                roles: ['employee'],
+            },
+            {
+                route: '/employee/task-board',
+                label: 'Task Board',
+                icon: KanbanSquare,
+                roles: ['employee'],
+            },
+            {
+                route: '/employee/reports',
+                label: 'Reports',
+                icon: BarChart3,
+                roles: ['employee'],
+            },
+            {
+                route: '/employee/profile',
+                label: 'Profile',
+                icon: User,
+                roles: ['employee'],
             },
         ];
 
@@ -96,7 +138,7 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
         if (userRole === 'admin') {
             return adminMenus;
         } else if (userRole === 'employee') {
-            return userMenus;
+            return employeeMenus;
         }
 
         return [];
@@ -134,7 +176,7 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
     };
 
     const isActive = (route: string) => {
-        if (route === '/admin/dashboard' || route === '/user/dashboard') {
+        if (route === '/admin/dashboard' || route === '/employee/dashboard') {
             return location.pathname === route;
         }
         return location.pathname === route || location.pathname.startsWith(route + '/');
@@ -169,7 +211,7 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
 
     const handleProfileClick = () => {
         const userRole = user?.role?.roleName;
-        const profileRoute = userRole === 'admin' ? '/admin/profil' : '/user/profil';
+        const profileRoute = userRole === 'admin' ? '/admin/settings' : '/employee/profile';
         navigate(profileRoute);
         onClose(); // Tutup sidebar di mobile
     };
@@ -192,14 +234,14 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
     // Tentukan title berdasarkan role
     const getSidebarTitle = () => {
         if (userRole === 'admin') return 'Admin Panel';
-        if (userRole === 'employee') return 'Portal Employee';
+        if (userRole === 'employee') return 'Employee Portal';
         return 'Dashboard';
     };
 
     // Tentukan subtitle berdasarkan role
     const getSidebarSubtitle = () => {
-        if (userRole === 'admin') return 'Admin Panel Gohan';
-        if (userRole === 'employee') return 'Employee Portal Gohan';
+        if (userRole === 'admin') return 'Administration & Monitoring';
+        if (userRole === 'employee') return 'Task Management & Projects';
         return '';
     };
 
@@ -207,18 +249,18 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
     const getRoleDisplay = () => {
         if (userRole === 'admin') return 'Administrator';
         if (userRole === 'employee') return 'Employee';
-        return 'Employee';
+        return 'User';
     };
 
     return (
         <>
             <aside
                 className={`fixed top-0 left-0 h-screen w-80 
-                        bg-gradient-to-b from-[#004AAD] to-[#004AAD]
-                        backdrop-blur-xl bg-opacity-90
-                        text-white z-40 transform transition-transform duration-300 
-                        flex flex-col border-r border-white/10 shadow-2xl
-                        ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+                  bg-gradient-to-b from-[#004AAD] to-[#004AAD]
+                  backdrop-blur-xl bg-opacity-90
+                  text-white z-40 transform transition-transform duration-300 
+                  flex flex-col border-r border-white/10 shadow-2xl
+                  ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
             >
 
                 {/* Logo */}
@@ -244,7 +286,7 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
                                             <button
                                                 onClick={() => toggleMenu(menu.label)}
                                                 className={`flex items-center justify-between w-full px-4 py-3 rounded-lg transition-all duration-300 group
-        ${isParentActive(menu)
+                          ${isParentActive(menu)
                                                         ? 'bg-white/20 text-white shadow-lg'
                                                         : 'text-white/80 hover:bg-white/10 hover:text-white'
                                                     }`}
@@ -261,9 +303,9 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
 
                                                 <ChevronDown
                                                     className={`w-4 h-4 transition-transform duration-300
-            ${openMenus[menu.label] ? 'rotate-180' : ''}
-            ${isParentActive(menu) ? 'text-white' : 'text-white/60 group-hover:text-white'}
-        `}
+                            ${openMenus[menu.label] ? 'rotate-180' : ''}
+                            ${isParentActive(menu) ? 'text-white' : 'text-white/60 group-hover:text-white'}
+                          `}
                                                 />
                                             </button>
 
@@ -320,7 +362,7 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
                         </ul>
                     </nav>
 
-                    {/* User Info & Logout - DIPINDAH KE SINI (setelah semua menu) */}
+                    {/* User Info & Logout */}
                     <div className="p-4 border-t border-white/10 bg-white/5 backdrop-blur-md">
                         <button
                             onClick={handleProfileClick}
@@ -346,7 +388,7 @@ const Sidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
                             className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors duration-200"
                         >
                             <LogOut className="w-4 h-4" />
-                            <span className="text-sm font-medium">Keluar</span>
+                            <span className="text-sm font-medium">Logout</span>
                         </button>
 
                         {/* Home Button untuk mobile */}
