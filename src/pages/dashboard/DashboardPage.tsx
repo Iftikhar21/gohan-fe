@@ -80,7 +80,7 @@ export default function DashboardPage() {
             <Layout title="Dashboard">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6 text-white">
                     <div className="mb-4 md:mb-0">
-                        <h1 className="text-2xl md:text-3xl font-bold mb-2 text-gray-800">
+                        <h1 className="text-2xl md:text-3xl font-bold mb-2 text-gray-800 capitalize select-none">
                             {getGreeting()}, {user?.username || 'Admin'}!
                         </h1>
                         <p className="text-gray-600">
